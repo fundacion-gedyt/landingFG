@@ -70,7 +70,8 @@ export async function diagnosticoSheets(destino: Destino, hoja: string, clave: s
     else if (body.includes("no autorizado")) problema = "La clave del script (const SECRET) no coincide con la de Vercel (o falta implementar una nueva versión del script)";
     else if (/accounts\.google\.com|ServiceLogin|Iniciar sesión|Sign in/i.test(body))
       problema = "Google pide iniciar sesión: en la implementación, 'Quién tiene acceso' tiene que ser 'Cualquier usuario'";
-    else if (/getSheetByName|null/i.test(body)) problema = "El script no está vinculado a la hoja: hay que crearlo desde la hoja, en Extensiones → Apps Script";
+    else if (/getSheetByName|properties of null/i.test(body)) problema = "El script no está vinculado a la hoja: hay que crearlo desde la hoja, en Extensiones → Apps Script";
+    else if (res.status >= 500) problema = "El script de Google falló al ejecutarse: probá de nuevo en un minuto y, si sigue, revisá Apps Script → Ejecuciones";
     else problema = "Respuesta inesperada de Google (ver 'respuesta')";
     return { ok: !problema, problema, estado: res.status, respuesta: body.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 300) };
   } catch (e) {
