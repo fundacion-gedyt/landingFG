@@ -5,10 +5,8 @@ import Script from "next/script";
 import { Suspense, useEffect, useRef } from "react";
 import { track } from "@/lib/track";
 
-// Etiquetas de medición. Se activan solo si el ID está cargado en Vercel (Environment Variables):
-// NEXT_PUBLIC_GTM_ID (GTM-XXXX), NEXT_PUBLIC_GA_ID (G-XXXX) y NEXT_PUBLIC_META_PIXEL_ID (número del Píxel).
-// Si usan Google Tag Manager, conviene cargar GA4 y el Píxel desde ahí y dejar solo NEXT_PUBLIC_GTM_ID.
-const GTM = process.env.NEXT_PUBLIC_GTM_ID?.trim();
+// Etiquetas de medición. Google Tag Manager se instala en app/layout.tsx (en el <head>, como pide Google).
+// Acá: GA4 directo (solo si está NEXT_PUBLIC_GA_ID; hoy GA4 va por Tag Manager) y el Píxel de Meta (NEXT_PUBLIC_META_PIXEL_ID).
 const GA = process.env.NEXT_PUBLIC_GA_ID?.trim();
 const PIXEL = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
 
@@ -54,12 +52,6 @@ export default function Analytics() {
   return (
     <>
       <ClickConversions />
-      {GTM && (
-        <Script id="gtm" strategy="afterInteractive">
-          {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM}');`}
-        </Script>
-      )}
-
       {GA && (
         <>
           <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA}`} strategy="afterInteractive" />
